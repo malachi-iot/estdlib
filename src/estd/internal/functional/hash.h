@@ -5,6 +5,7 @@
 #include "../../cstdint.h"
 #include "../raw/type_traits.h"
 #include "../iterator/size.h"
+#include "../container/fwd.h"
 
 namespace estd {
 
@@ -22,24 +23,20 @@ enum modes
 template <class Precision, modes = FNV_1A>
 struct hasher;
 
-template <modes mode = FNV_1A, class T>
-T hash(const T* begin, const T* end)
+template <class Precision, modes mode = FNV_1A, class It>
+ESTD_CPP_CONSTEXPR(14) Precision hash(It begin, It end)
 {
-    using h = hasher<T, mode>;
+    using h = hasher<Precision, mode>;
 
     return h::hash(begin, end);
 }
 
 #if __cpp_concepts
-/*
-template <modes mode = FNV_1A, concepts::Container Container>
-constexpr auto hash(const Container& container) -> Container::value_type
+template <class Precision, modes mode = FNV_1A, concepts::v2::Container Container>
+constexpr Precision hash(const Container& container)
 {
-    using h = hasher<typename Container::value_type, mode>;
-
-    return h::hash(container.begin(), container.end());
+    return hash<Precision, mode>(container.begin(), container.end());
 }
-*/
 #endif
 
 }
