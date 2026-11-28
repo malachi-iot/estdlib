@@ -44,7 +44,7 @@ public:
 };
 
 // Additional specializations to interact with std::ratio, if present
-#ifdef FEATURE_STD_RATIO
+#if FEATURE_STD_RATIO && FEATURE_ESTD_STD_RATIO_ALIAS == 0
 template <typename Dur1Int, typename Dur2Int,
          std::intmax_t Num1, std::intmax_t Num2,
          std::intmax_t Denom1, std::intmax_t Denom2>

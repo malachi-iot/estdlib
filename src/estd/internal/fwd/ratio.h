@@ -1,13 +1,26 @@
 #pragma once
 
+#include "../feature/std.h"
 #include "../../cstdint.h"
+
+#ifndef FEATURE_ESTD_STD_RATIO_ALIAS
+// Nearly there, not quite ready yet
+// https://github.com/malachi-iot/estdlib/issues/231
+//#define FEATURE_ESTD_STD_RATIO_ALIAS FEATURE_STD_RATIO
+#endif
+
+#if FEATURE_ESTD_STD_RATIO_ALIAS
+#include <ratio>
+#endif
 
 namespace estd {
 
-template<
-    std::intmax_t Num,
-    std::intmax_t Denom = 1
-> class ratio;
+#if FEATURE_ESTD_STD_RATIO_ALIAS
+using std::ratio;
+#else
+template<std::intmax_t Num, std::intmax_t Denom = 1>
+class ratio;
+#endif
 
 namespace detail {
 
@@ -22,7 +35,11 @@ struct ratio_multiply;
 
 }
 
-#ifdef __cpp_alias_templates
+#if FEATURE_ESTD_STD_RATIO_ALIAS
+using std::ratio_multiply;
+using std::ratio_divide;
+using std::ratio_add;
+#else
 template <class R1, class R2>
 using ratio_multiply = typename detail::ratio_multiply<R1, R2>::type;
 

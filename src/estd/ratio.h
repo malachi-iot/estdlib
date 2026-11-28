@@ -7,26 +7,28 @@
 
 #include "internal/fwd/ratio.h"
 
-#ifdef FEATURE_STD_RATIO
+#if FEATURE_STD_RATIO
 #include <ratio>
 #endif
 
 namespace estd {
 
+#if FEATURE_ESTD_STD_RATIO_ALIAS == 0
 template<
     std::intmax_t Num,
     std::intmax_t Denom
 > class ratio
 {
 private:
-    static CONSTEXPR std::intmax_t gcd = internal::gcd<Num, Denom>::value;
+    static constexpr std::intmax_t gcd = internal::gcd<Num, Denom>::value;
 public:
     /// Reduced version
     typedef ratio<Num / gcd, Denom / gcd> type;
 
-    static CONSTEXPR std::intmax_t num = Num;
-    static CONSTEXPR std::intmax_t den = Denom;
+    static constexpr std::intmax_t num = Num;
+    static constexpr std::intmax_t den = Denom;
 };
+#endif
 
 inline namespace si {
 
@@ -131,7 +133,7 @@ public:
 };
 
 // Conversions from std ratio
-#ifdef FEATURE_STD_RATIO
+#if FEATURE_STD_RATIO && FEATURE_ESTD_STD_RATIO_ALIAS == 0
 template <std::intmax_t Num1, std::intmax_t Num2,
     std::intmax_t Denom1, std::intmax_t Denom2>
 struct ratio_divide<std::ratio<Num1, Denom1>, ratio<Num2, Denom2> > :
