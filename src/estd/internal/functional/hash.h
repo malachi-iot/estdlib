@@ -30,6 +30,18 @@ T hash(const T* begin, const T* end)
     return h::hash(begin, end);
 }
 
+#if __cpp_concepts
+/*
+template <modes mode = FNV_1A, concepts::Container Container>
+constexpr auto hash(const Container& container) -> Container::value_type
+{
+    using h = hasher<typename Container::value_type, mode>;
+
+    return h::hash(container.begin(), container.end());
+}
+*/
+#endif
+
 }
 
 namespace internal {

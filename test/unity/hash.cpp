@@ -19,7 +19,7 @@ ESP_BINARY(blob1, "blob1")
 
 static void test_fnv1a_32()
 {
-    using fnv1a = internal::fnv_hash<uint32_t, internal::FNV_1A>;
+    using fnv1a = fnv::hasher<uint32_t, fnv::FNV_1A>;
     uint32_t h;
 
 #if ESP_PLATFORM
