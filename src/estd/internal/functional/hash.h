@@ -9,8 +9,7 @@
 
 namespace estd {
 
-// 19NOV26 TODO: Do fnv_hash and container_hash<Hasher> in estd::detail or even estd if we're feeling bold.  Or perhaps
-// estd::fnv namespace?  That might be good
+// https://www.rfc-editor.org/rfc/rfc9923.html
 
 namespace fnv {
 
@@ -20,6 +19,7 @@ enum modes
     FNV_1A
 };
 
+// GCC and Clang informally rely on FNV_1A, so so will we
 template <class Precision, modes = FNV_1A>
 struct hasher;
 
@@ -49,12 +49,14 @@ namespace internal {
 // While looking for 16-bit variants, found none.  Instead, came across this:
 // https://www.reddit.com/r/RNG/comments/jqnq20/the_wang_and_jenkins_integer_hash_functions_just/
 
+// 28NOV26 - deprecated, use fnv::modes
 using fnv_modes = fnv::modes;
 
 // Adapted from:
 // https://github.com/fabiogaluppo/fnv/blob/main/fnv64.hpp
 // https://gist.github.com/hwei/1950649d523afd03285c
 
+// 28NOV26 - deprecated, use fnv::hasher
 // GCC and Clang informally rely on FNV_1A, so so will we
 template <class Precision, fnv_modes mode = fnv::FNV_1A>
 using fnv_hash = fnv::hasher<Precision, mode>;
@@ -241,6 +243,11 @@ struct hasher<uint64_t, FNV_1A> : internal::fnv_hash_base
         return hashval;
     }
 };
+
+#if __SIZEOF_INT128__
+// TODO: Do a 128 bit flavor here.  IIRC embr 'word' will do big int so specialize
+// hash there later if needed for 128+ bits
+#endif
 
 }
 
