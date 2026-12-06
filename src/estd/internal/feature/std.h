@@ -14,6 +14,13 @@
 #if !defined(ARDUINO) || \
     FEATURE_STD
 
+// <cstddef> brings in the library's config macros
+#if defined(__has_include)
+#if __has_include(<cstddef>)
+#include <cstddef>
+#endif
+#endif
+
 #define FEATURE_STD_ALGORITHM 1
 #define FEATURE_STD_ATOMIC 1
 #define FEATURE_STD_ARRAY 1
@@ -39,13 +46,6 @@
 #define FEATURE_STD_RATIO 1
 #define FEATURE_STD_SYSTEM_ERROR 1
 #define FEATURE_STD_TYPE_TRAITS 1
-
-// <cstddef> brings in the library's config macros
-#if defined(__has_include)
-#if __has_include(<cstddef>)
-#include <cstddef>
-#endif
-#endif
 
 // __STDCPP_THREADS__ alone misses GCC < 11 and misreports clang on bare metal, so trust libstdc++'s own flag
 #if defined(__GLIBCXX__) ? defined(_GLIBCXX_HAS_GTHREADS) : defined(__STDCPP_THREADS__)
