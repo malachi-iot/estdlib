@@ -36,11 +36,22 @@
 #define FEATURE_STD_CHRONO 1
 #define FEATURE_STD_FUNCTIONAL 1
 #define FEATURE_STD_INITIALIZER_LIST 1
-#define FEATURE_STD_MUTEX 1
 #define FEATURE_STD_RATIO 1
 #define FEATURE_STD_SYSTEM_ERROR 1
-#define FEATURE_STD_THREAD 1
 #define FEATURE_STD_TYPE_TRAITS 1
+
+// <cstddef> brings in the library's config macros
+#if defined(__has_include)
+#if __has_include(<cstddef>)
+#include <cstddef>
+#endif
+#endif
+
+// __STDCPP_THREADS__ alone misses GCC < 11 and misreports clang on bare metal, so trust libstdc++'s own flag
+#if defined(__GLIBCXX__) ? defined(_GLIBCXX_HAS_GTHREADS) : defined(__STDCPP_THREADS__)
+#define FEATURE_STD_MUTEX 1
+#define FEATURE_STD_THREAD 1
+#endif
 #endif  // end C++11
 
 #if __cplusplus >= 201703L
