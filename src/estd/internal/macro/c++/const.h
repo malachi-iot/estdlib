@@ -63,3 +63,9 @@
 #define ESTD_CPP_CONSTEVAL constexpr
 #endif
 
+// constinit (C++20) guarantees constant (static) initialization; empty otherwise
+#if __cpp_constinit
+#define ESTD_CPP_CONSTINIT constinit
+#else
+#define ESTD_CPP_CONSTINIT
+#endif

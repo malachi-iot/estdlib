@@ -36,3 +36,12 @@ TEST_CASE("macros")
         REQUIRE(v.get() == 5);
     }
 }
+
+// Namespace scope, so constinit (when available) applies
+ESTD_CPP_CONSTINIT int constinit_value = 42;
+
+
+TEST_CASE("constinit")
+{
+    REQUIRE(constinit_value == 42);
+}
