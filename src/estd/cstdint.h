@@ -27,9 +27,17 @@ typedef ::int_fast16_t  int_fast16_t;
 typedef ::int_fast32_t  int_fast32_t;
 typedef ::int_fast64_t  int_fast64_t;
 #else
-typedef ::uint16_t int_least16_t;
-typedef ::uint32_t int_least32_t;
+typedef ::int16_t int_least16_t;
+typedef ::int32_t int_least32_t;
+typedef ::int64_t int_least64_t;
+
+typedef ::uint16_t uint_least16_t;
+typedef ::uint32_t uint_least32_t;
 typedef ::uint64_t uint_least64_t;
+
+typedef ::int16_t int_fast16_t;
+typedef ::int32_t int_fast32_t;
+typedef ::int64_t int_fast64_t;
 #endif
 
 }
