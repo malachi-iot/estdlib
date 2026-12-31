@@ -237,4 +237,24 @@ TEST_CASE("type traits tests")
     }
 }
 
+TEST_CASE("type_traits: is_invocable", "[type_traits]")
+{
+    typedef int value_fn(int);
+    typedef void void_fn();
+
+    STATIC_REQUIRE((estd::is_invocable<value_fn, int>::value));
+    STATIC_REQUIRE((estd::is_invocable<void_fn>::value));
+    STATIC_REQUIRE((!estd::is_invocable<value_fn>::value));
+    STATIC_REQUIRE((!estd::is_invocable<int>::value));
+    STATIC_REQUIRE((!estd::is_invocable<int, int>::value));
+
+    STATIC_REQUIRE((estd::is_invocable_r<void, value_fn, int>::value));
+    STATIC_REQUIRE((estd::is_invocable_r<void, void_fn>::value));
+    STATIC_REQUIRE((estd::is_invocable_r<double, value_fn, int>::value));
+    STATIC_REQUIRE((!estd::is_invocable_r<int*, value_fn, int>::value));
+    STATIC_REQUIRE((!estd::is_invocable_r<int, void_fn>::value));
+    STATIC_REQUIRE((!estd::is_invocable_r<void, int>::value));
+    STATIC_REQUIRE((!estd::is_invocable_r<int, int>::value));
+}
+
 #include "macro/pop.h"
