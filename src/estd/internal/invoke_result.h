@@ -2,6 +2,7 @@
 
 #include "../type_traits.h"
 #include "../utility.h"
+#include "type_traits/is_convertible.h"
 
 namespace estd {
 
@@ -72,6 +73,32 @@ struct invoke_result : detail::invoke_result<void, F, ArgTypes...> {};
 
 template< class F, class... ArgTypes>
 using invoke_result_t = typename invoke_result<F, ArgTypes...>::type;
+
+
+namespace internal {
+
+template <class Inv, class Enabled = void>
+struct invocable_check : false_type {};
+
+template <class Inv>
+struct invocable_check<Inv, void_t<typename Inv::type>> : true_type {};
+
+template <class R, class Inv, class Enabled = void>
+struct invocable_r_check : false_type {};
+
+template <class R, class Inv>
+struct invocable_r_check<R, Inv, void_t<typename Inv::type>> :
+    integral_constant<bool,
+        is_void<R>::value || is_convertible<typename Inv::type, R>::value> {};
+
+} // namespace internal
+
+template <class F, class... ArgTypes>
+struct is_invocable : internal::invocable_check<invoke_result<F, ArgTypes...>> {};
+
+// A void result discards any value returned by the callable
+template <class R, class F, class... ArgTypes>
+struct is_invocable_r : internal::invocable_r_check<R, invoke_result<F, ArgTypes...>> {};
 
 }
 
