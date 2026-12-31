@@ -2,10 +2,9 @@
 
 #include "../platform.h"
 #include "../raw/memory.h"
-#include "../type_traits/is_convertible.h"
+#include "../invoke_result.h"
 #include "../type_traits/is_function.h"
 #include "../type_traits/is_member.h"
-#include "../utility/declval.h"
 
 #if FEATURE_STD_FUNCTIONAL && (__cplusplus > 202302L || defined(__cpp_lib_function_ref))
 #include <functional>
@@ -21,18 +20,6 @@ using std::function_ref;
 
 namespace internal {
 
-template <class R, class From>
-struct function_ref_return : integral_constant<bool,
-    is_void<R>::value || is_convertible<From, R>::value> {};
-
-template <class Signature, class F, class Enabled = void>
-struct function_ref_callable : false_type {};
-
-template <class R, class... Args, class F>
-struct function_ref_callable<R(Args...), F,
-    decltype(void(std::declval<F&>()(std::declval<Args>()...)))> :
-    function_ref_return<R, decltype(std::declval<F&>()(std::declval<Args>()...))> {};
-
 // Free functions and function pointers are stored by value, using a dedicated constructor
 template <class F, class Enabled = void>
 struct function_ref_pointer : false_type {};
@@ -44,7 +31,10 @@ template <class F>
 struct function_ref_pointer<F*, typename enable_if<is_function<F>::value>::type> : true_type {};
 
 template <class Self, class Signature, class F>
-struct function_ref_accepts
+struct function_ref_accepts;
+
+template <class Self, class R, class... Args, class F>
+struct function_ref_accepts<Self, R(Args...), F>
 {
     // Preserve constness for invocation; only strip the reference
     typedef typename remove_reference<F>::type type;
@@ -54,12 +44,15 @@ struct function_ref_accepts
         !is_same<plain_type, Self>::value &&
         !function_ref_pointer<plain_type>::value &&
         !is_member_pointer<plain_type>::value &&
-        function_ref_callable<Signature, type>::value;
+        is_invocable_r<R, type&, Args...>::value;
 };
 
 template <class Signature, class F>
-struct function_ref_accepts_function : integral_constant<bool,
-    is_function<F>::value && function_ref_callable<Signature, F>::value> {};
+struct function_ref_accepts_function;
+
+template <class R, class... Args, class F>
+struct function_ref_accepts_function<R(Args...), F> : integral_constant<bool,
+    is_function<F>::value && is_invocable_r<R, F&, Args...>::value> {};
 
 template <class R, bool discard_result = is_void<R>::value>
 struct function_ref_invoke
