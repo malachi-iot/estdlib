@@ -8,6 +8,7 @@
 
 #include "internal/platform.h"
 #include "internal/functional.h"
+#include "internal/functional/function_ref.h"
 #include "internal/value_evaporator.h"
 
 #include "tuple.h"

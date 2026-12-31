@@ -853,8 +853,8 @@ TEST_CASE("functional")
 
                 // DEBT: Still in experimental phase, though ground-up logic is sound.
                 // Memory lifecycle of model/model_base is confusing (largely non-owning)
-                // NOTE: Just became aware of std::function_ref (c++23) - that is an inspiring idea,
-                // feels like an overlap
+                // NOTE: This overlaps with std::function_ref (C++26); see estd::function_ref
+                // and test/catch/functional/function-ref-test.cpp
                 fb2.destroy();
                 fb3.destroy();
             }
