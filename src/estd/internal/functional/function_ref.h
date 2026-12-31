@@ -43,6 +43,24 @@ struct function_ref_pointer<F, typename enable_if<is_function<F>::value>::type> 
 template <class F>
 struct function_ref_pointer<F*, typename enable_if<is_function<F>::value>::type> : true_type {};
 
+template <class Self, class Signature, class F>
+struct function_ref_accepts
+{
+    // Preserve constness for invocation; only strip the reference
+    typedef typename remove_reference<F>::type type;
+    typedef typename remove_cvref<F>::type plain_type;
+
+    static constexpr bool value =
+        !is_same<plain_type, Self>::value &&
+        !function_ref_pointer<plain_type>::value &&
+        !is_member_pointer<plain_type>::value &&
+        function_ref_callable<Signature, type>::value;
+};
+
+template <class Signature, class F>
+struct function_ref_accepts_function : integral_constant<bool,
+    is_function<F>::value && function_ref_callable<Signature, F>::value> {};
+
 template <class R, bool discard_result = is_void<R>::value>
 struct function_ref_invoke
 {
@@ -114,23 +132,19 @@ class function_ref<R(Args...)>
         return t;
     }
 
+    template <class F>
+    using accepts = internal::function_ref_accepts<function_ref, R(Args...), F>;
+
 public:
     function_ref(const function_ref&) = default;
     function_ref& operator=(const function_ref&) = default;
 
-    template <class F, typename enable_if<
-        !is_same<typename remove_cv<typename remove_reference<F>::type>::type, function_ref>::value &&
-        !internal::function_ref_pointer<typename remove_cv<typename remove_reference<F>::type>::type>::value &&
-        !is_member_pointer<typename remove_reference<F>::type>::value &&
-        internal::function_ref_callable<R(Args...), typename remove_reference<F>::type>::value,
-        int>::type = 0>
+    template <class F, enable_if_t<accepts<F>::value, int> = 0>
     function_ref(F&& f) noexcept :  // NOLINT
         target_(object_target(estd::addressof(f))),
-        callback_(&invoke<typename remove_reference<F>::type>) {}
+        callback_(&invoke<typename accepts<F>::type>) {}
 
-    template <class F, typename enable_if<
-        is_function<F>::value && internal::function_ref_callable<R(Args...), F>::value,
-        int>::type = 0>
+    template <class F, enable_if_t<internal::function_ref_accepts_function<R(Args...), F>::value, int> = 0>
     function_ref(F* f) noexcept :   // NOLINT
         target_(function_target(reinterpret_cast<void (*)()>(f))),
         callback_(&invoke_function<F>) {}
